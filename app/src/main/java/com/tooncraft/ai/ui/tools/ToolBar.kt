@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,12 +15,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Create
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -70,37 +67,36 @@ fun ToolBar(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        ToolChip(
-            selected = brushSettings.tool == ToolType.BRUSH,
-            onClick = { onBrushChange(null, null, ToolType.BRUSH) }
-        ) {
-            Icon(Icons.Default.Brush, null, tint = TextPrimary, modifier = Modifier.size(20.dp))
+        ToolChip(selected = brushSettings.tool == ToolType.BRUSH, onClick = {
+            onBrushChange(null, null, ToolType.BRUSH)
+        }) {
+            Icon(Icons.Default.Create, null, tint = TextPrimary, modifier = Modifier.size(20.dp))
         }
 
-        ToolChip(
-            selected = brushSettings.tool == ToolType.ERASER,
-            onClick = { onBrushChange(null, null, ToolType.ERASER) }
-        ) {
+        ToolChip(selected = brushSettings.tool == ToolType.ERASER, onClick = {
+            onBrushChange(null, null, ToolType.ERASER)
+        }) {
             Text("E", color = TextPrimary, fontSize = 15.sp)
         }
 
         IconButton(onClick = onClearLayer, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Default.DeleteOutline, "مسح", tint = Danger, modifier = Modifier.size(20.dp))
+            Icon(Icons.Default.Delete, "مسح", tint = Danger, modifier = Modifier.size(20.dp))
         }
 
-        Text("${brushSettings.size.toInt()}", color = TextSecondary, fontSize = 11.sp)
-
-        Slider(
-            value = brushSettings.size,
-            onValueChange = { onBrushChange(null, it, null) },
-            valueRange = 2f..36f,
-            modifier = Modifier.width(28.dp).height(110.dp),
-            colors = SliderDefaults.colors(
-                thumbColor = Accent,
-                activeTrackColor = Accent,
-                inactiveTrackColor = Surface3
-            )
-        )
+        // Size presets instead of vertical slider
+        listOf(4f, 8f, 14f, 22f).forEach { size ->
+            val selected = brushSettings.size == size
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(if (selected) Accent.copy(alpha = 0.3f) else Surface3)
+                    .clickable { onBrushChange(null, size, null) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text("${size.toInt()}", color = TextPrimary, fontSize = 10.sp)
+            }
+        }
 
         palette.forEach { color ->
             val selected = brushSettings.color == color && brushSettings.tool == ToolType.BRUSH

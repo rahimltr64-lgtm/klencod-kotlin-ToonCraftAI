@@ -19,7 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -86,7 +86,7 @@ fun TimelineBar(
                 Icon(Icons.Default.Add, null, tint = TextPrimary)
             }
             IconButton(onClick = onDeleteFrame, modifier = Modifier.size(36.dp)) {
-                Icon(Icons.Default.DeleteOutline, null, tint = Danger)
+                Icon(Icons.Default.Delete, null, tint = Danger)
             }
 
             Spacer(Modifier.width(4.dp))

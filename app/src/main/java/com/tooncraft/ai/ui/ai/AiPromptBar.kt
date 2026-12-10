@@ -1,8 +1,6 @@
 package com.tooncraft.ai.ui.ai
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,9 +13,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,12 +57,7 @@ fun AiPromptBar(
             .padding(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                Icons.Default.AutoAwesome,
-                contentDescription = null,
-                tint = AccentSoft,
-                modifier = Modifier.size(18.dp)
-            )
+            Icon(Icons.Default.Star, null, tint = AccentSoft, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text("أمر الذكاء الاصطناعي", color = AccentSoft, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
@@ -81,11 +74,7 @@ fun AiPromptBar(
                 onValueChange = onPromptChange,
                 modifier = Modifier.weight(1f),
                 placeholder = {
-                    Text(
-                        "مثال: أنشئ موشن كرة زرقاء ترتد",
-                        color = TextSecondary,
-                        fontSize = 13.sp
-                    )
+                    Text("مثال: أنشئ موشن كرة زرقاء ترتد", color = TextSecondary, fontSize = 13.sp)
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
@@ -110,10 +99,7 @@ fun AiPromptBar(
             } else {
                 IconButton(
                     onClick = onSend,
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(Accent)
+                    modifier = Modifier.size(42.dp).clip(CircleShape).background(Accent)
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.Send,
@@ -131,17 +117,13 @@ fun AiPromptBar(
             }
         }
 
-        AnimatedVisibility(visible = lastResponse != null) {
-            Column {
-                Spacer(Modifier.height(8.dp))
-                Text(lastResponse.orEmpty(), color = Cyan, fontSize = 12.sp)
-            }
+        if (lastResponse != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(lastResponse, color = Cyan, fontSize = 12.sp)
         }
-        AnimatedVisibility(visible = error != null) {
-            Column {
-                Spacer(Modifier.height(8.dp))
-                Text(error.orEmpty(), color = Danger, fontSize = 12.sp)
-            }
+        if (error != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(error, color = Danger, fontSize = 12.sp)
         }
     }
 }
