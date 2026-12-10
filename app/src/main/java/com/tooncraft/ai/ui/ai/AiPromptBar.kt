@@ -9,11 +9,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,17 +24,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tooncraft.ai.ui.theme.Accent
-import com.tooncraft.ai.ui.theme.AccentSoft
-import com.tooncraft.ai.ui.theme.Cyan
-import com.tooncraft.ai.ui.theme.Danger
-import com.tooncraft.ai.ui.theme.Surface2
-import com.tooncraft.ai.ui.theme.Surface3
-import com.tooncraft.ai.ui.theme.TextPrimary
-import com.tooncraft.ai.ui.theme.TextSecondary
+
+private val Panel = Color(0xFF1A1A2E)
+private val Accent = Color(0xFF7C5CFF)
+private val TextMain = Color(0xFFF2F2F7)
+private val TextDim = Color(0xFFA0A0B8)
+private val Ok = Color(0xFF2EE6A6)
+private val Err = Color(0xFFFF5C7A)
 
 @Composable
 fun AiPromptBar(
@@ -52,21 +50,20 @@ fun AiPromptBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Surface2)
+            .background(Panel)
             .padding(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Star, null, tint = AccentSoft, modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Star, null, tint = Accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("أمر الذكاء الاصطناعي", color = AccentSoft, fontSize = 13.sp)
+            Text("الذكاء الاصطناعي", color = Accent, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onOpenSettings, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Default.Settings, null, tint = TextSecondary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Settings, null, tint = TextDim)
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
@@ -74,56 +71,42 @@ fun AiPromptBar(
                 onValueChange = onPromptChange,
                 modifier = Modifier.weight(1f),
                 placeholder = {
-                    Text("مثال: أنشئ موشن كرة زرقاء ترتد", color = TextSecondary, fontSize = 13.sp)
+                    Text("مثال: أنشئ موشن كرة زرقاء ترتد", color = TextDim, fontSize = 13.sp)
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary,
+                    focusedTextColor = TextMain,
+                    unfocusedTextColor = TextMain,
                     focusedBorderColor = Accent,
-                    unfocusedBorderColor = Surface3,
+                    unfocusedBorderColor = Color(0xFF33334A),
                     cursorColor = Accent,
-                    focusedContainerColor = Surface3.copy(alpha = 0.4f),
-                    unfocusedContainerColor = Surface3.copy(alpha = 0.25f)
+                    focusedContainerColor = Color(0xFF12121A),
+                    unfocusedContainerColor = Color(0xFF12121A)
                 )
             )
-            Spacer(Modifier.width(8.dp))
-
+            Spacer(Modifier.width(6.dp))
             if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(36.dp).padding(6.dp),
-                    color = Accent,
-                    strokeWidth = 2.5.dp
-                )
+                CircularProgressIndicator(modifier = Modifier.size(28.dp), color = Accent, strokeWidth = 2.dp)
             } else {
-                IconButton(
-                    onClick = onSend,
-                    modifier = Modifier.size(42.dp).clip(CircleShape).background(Accent)
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "إرسال",
-                        tint = TextPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
+                IconButton(onClick = onSend) {
+                    Icon(Icons.AutoMirrored.Filled.Send, "إرسال", tint = Accent)
                 }
             }
-
             if (prompt.isNotEmpty() || lastResponse != null || error != null) {
-                IconButton(onClick = onClear, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Default.Close, null, tint = TextSecondary, modifier = Modifier.size(18.dp))
+                IconButton(onClick = onClear) {
+                    Icon(Icons.Default.Clear, "مسح", tint = TextDim)
                 }
             }
         }
 
         if (lastResponse != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(lastResponse, color = Cyan, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(lastResponse, color = Ok, fontSize = 12.sp)
         }
         if (error != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(error, color = Danger, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(error, color = Err, fontSize = 12.sp)
         }
     }
 }

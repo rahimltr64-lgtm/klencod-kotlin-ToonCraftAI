@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Delete
@@ -29,30 +27,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tooncraft.ai.engine.BrushSettings
 import com.tooncraft.ai.engine.ToolType
-import com.tooncraft.ai.ui.theme.Accent
-import com.tooncraft.ai.ui.theme.Danger
-import com.tooncraft.ai.ui.theme.Surface2
-import com.tooncraft.ai.ui.theme.Surface3
-import com.tooncraft.ai.ui.theme.TextPrimary
-import com.tooncraft.ai.ui.theme.TextSecondary
+
+private val Panel = Color(0xFF1E1E1E)
+private val Accent = Color(0xFF7C5CFF)
+private val TextMain = Color.White
 
 private val palette = listOf(
-    Color(0xFF1A1A1A),
-    Color(0xFFFFFFFF),
-    Color(0xFFE53935),
-    Color(0xFFFB8C00),
-    Color(0xFFFDD835),
-    Color(0xFF43A047),
-    Color(0xFF1E88E5),
-    Color(0xFF8E24AA),
-    Color(0xFFD81B60),
-    Color(0xFF00ACC1)
+    Color.Black,
+    Color.White,
+    Color.Red,
+    Color(0xFFFF9800),
+    Color.Yellow,
+    Color(0xFF4CAF50),
+    Color(0xFF2196F3),
+    Color(0xFF9C27B0),
+    Color(0xFFE91E63)
 )
 
 @Composable
 fun ToolBar(
     brushSettings: BrushSettings,
-    onBrushChange: (Color?, Float?, ToolType?) -> Unit,
+    onBrushChange: (color: Color?, size: Float?, tool: ToolType?) -> Unit,
     onClearLayer: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -60,41 +55,36 @@ fun ToolBar(
         modifier = modifier
             .fillMaxHeight()
             .width(64.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Surface2)
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = 10.dp, horizontal = 8.dp),
+            .background(Panel)
+            .padding(vertical = 8.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        ToolChip(selected = brushSettings.tool == ToolType.BRUSH, onClick = {
+        ToolButton(selected = brushSettings.tool == ToolType.BRUSH, onClick = {
             onBrushChange(null, null, ToolType.BRUSH)
         }) {
-            Icon(Icons.Default.Create, null, tint = TextPrimary, modifier = Modifier.size(20.dp))
+            Icon(Icons.Default.Create, null, tint = TextMain, modifier = Modifier.size(20.dp))
         }
-
-        ToolChip(selected = brushSettings.tool == ToolType.ERASER, onClick = {
+        ToolButton(selected = brushSettings.tool == ToolType.ERASER, onClick = {
             onBrushChange(null, null, ToolType.ERASER)
         }) {
-            Text("E", color = TextPrimary, fontSize = 15.sp)
+            Text("E", color = TextMain, fontSize = 15.sp)
+        }
+        IconButton(onClick = onClearLayer) {
+            Icon(Icons.Default.Delete, null, tint = Color(0xFFFF8A80))
         }
 
-        IconButton(onClick = onClearLayer, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Default.Delete, "مسح", tint = Danger, modifier = Modifier.size(20.dp))
-        }
-
-        // Size presets instead of vertical slider
         listOf(4f, 8f, 14f, 22f).forEach { size ->
             val selected = brushSettings.size == size
             Box(
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(30.dp)
                     .clip(CircleShape)
-                    .background(if (selected) Accent.copy(alpha = 0.3f) else Surface3)
+                    .background(if (selected) Accent else Color(0xFF333333))
                     .clickable { onBrushChange(null, size, null) },
                 contentAlignment = Alignment.Center
             ) {
-                Text("${size.toInt()}", color = TextPrimary, fontSize = 10.sp)
+                Text("${size.toInt()}", color = TextMain, fontSize = 10.sp)
             }
         }
 
@@ -102,12 +92,12 @@ fun ToolBar(
             val selected = brushSettings.color == color && brushSettings.tool == ToolType.BRUSH
             Box(
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(26.dp)
                     .clip(CircleShape)
                     .background(color)
                     .border(
-                        width = if (selected) 2.5.dp else 1.dp,
-                        color = if (selected) Accent else Surface3,
+                        width = if (selected) 2.dp else 0.dp,
+                        color = Color.White,
                         shape = CircleShape
                     )
                     .clickable { onBrushChange(color, null, ToolType.BRUSH) }
@@ -117,16 +107,16 @@ fun ToolBar(
 }
 
 @Composable
-private fun ToolChip(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+private fun ToolButton(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .size(40.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) Accent.copy(alpha = 0.25f) else Color.Transparent)
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (selected) Color(0xFF37474F) else Color.Transparent)
             .border(
-                width = if (selected) 1.5.dp else 0.dp,
-                color = if (selected) Accent else Color.Transparent,
-                shape = RoundedCornerShape(12.dp)
+                width = if (selected) 1.dp else 0.dp,
+                color = Accent,
+                shape = RoundedCornerShape(8.dp)
             )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
