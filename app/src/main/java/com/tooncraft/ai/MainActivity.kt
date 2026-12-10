@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -24,17 +25,18 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ToonCraftTheme(content: @Composable () -> Unit) {
+    val colors = darkColorScheme(
+        primary = Color(0xFFBB86FC),
+        secondary = Color(0xFF03DAC6),
+        background = Color(0xFF121212),
+        surface = Color(0xFF1E1E1E),
+        onPrimary = Color.Black,
+        onSecondary = Color.Black,
+        onBackground = Color.White,
+        onSurface = Color.White
+    )
     MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = Color(0xFF7C5CFF),
-            secondary = Color(0xFF03DAC6),
-            background = Color(0xFF0D0D12),
-            surface = Color(0xFF16161F),
-            onPrimary = Color.White,
-            onSecondary = Color.Black,
-            onBackground = Color.White,
-            onSurface = Color.White
-        ),
+        colorScheme = colors,
         content = content
     )
 }

@@ -1,6 +1,7 @@
 package com.tooncraft.ai.ui.ai
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,9 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,13 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-private val Panel = Color(0xFF1A1A2E)
-private val Accent = Color(0xFF7C5CFF)
-private val TextMain = Color(0xFFF2F2F7)
-private val TextDim = Color(0xFFA0A0B8)
-private val Ok = Color(0xFF2EE6A6)
-private val Err = Color(0xFFFF5C7A)
 
 @Composable
 fun AiPromptBar(
@@ -50,63 +44,98 @@ fun AiPromptBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Panel)
-            .padding(12.dp)
+            .background(Color(0xFF1A1A2E))
+            .padding(10.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Star, null, tint = Accent, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("الذكاء الاصطناعي", color = Accent, fontSize = 13.sp)
-            Spacer(Modifier.weight(1f))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.AutoAwesome,
+                contentDescription = null,
+                tint = Color(0xFFBB86FC),
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = "الذكاء الاصطناعي",
+                color = Color(0xFFBB86FC),
+                fontSize = 13.sp
+            )
+            Spacer(modifier = Modifier.weight(1f))
             IconButton(onClick = onOpenSettings, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Default.Settings, null, tint = TextDim)
+                Icon(Icons.Default.Settings, contentDescription = "Settings", tint = Color.Gray)
             }
         }
 
-        Spacer(Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             OutlinedTextField(
                 value = prompt,
                 onValueChange = onPromptChange,
                 modifier = Modifier.weight(1f),
                 placeholder = {
-                    Text("مثال: أنشئ موشن كرة زرقاء ترتد", color = TextDim, fontSize = 13.sp)
+                    Text("مثال: أضف 5 فريمات • غيّر الـ FPS إلى 24 • ارسم قطة تمشي", color = Color.Gray, fontSize = 13.sp)
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = TextMain,
-                    unfocusedTextColor = TextMain,
-                    focusedBorderColor = Accent,
-                    unfocusedBorderColor = Color(0xFF33334A),
-                    cursorColor = Accent,
-                    focusedContainerColor = Color(0xFF12121A),
-                    unfocusedContainerColor = Color(0xFF12121A)
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    focusedBorderColor = Color(0xFFBB86FC),
+                    unfocusedBorderColor = Color(0xFF444444),
+                    cursorColor = Color(0xFFBB86FC),
+                    focusedContainerColor = Color(0xFF121212),
+                    unfocusedContainerColor = Color(0xFF121212)
                 )
             )
-            Spacer(Modifier.width(6.dp))
+
+            Spacer(modifier = Modifier.width(6.dp))
+
             if (isLoading) {
-                CircularProgressIndicator(modifier = Modifier.size(28.dp), color = Accent, strokeWidth = 2.dp)
+                CircularProgressIndicator(
+                    modifier = Modifier.size(28.dp),
+                    color = Color(0xFFBB86FC),
+                    strokeWidth = 2.dp
+                )
             } else {
                 IconButton(onClick = onSend) {
-                    Icon(Icons.AutoMirrored.Filled.Send, "إرسال", tint = Accent)
+                    Icon(
+                        Icons.AutoMirrored.Filled.Send,
+                        contentDescription = "Send",
+                        tint = Color(0xFFBB86FC)
+                    )
                 }
             }
+
             if (prompt.isNotEmpty() || lastResponse != null || error != null) {
                 IconButton(onClick = onClear) {
-                    Icon(Icons.Default.Clear, "مسح", tint = TextDim)
+                    Icon(Icons.Default.Clear, contentDescription = "Clear", tint = Color.Gray)
                 }
             }
         }
 
         if (lastResponse != null) {
-            Spacer(Modifier.height(6.dp))
-            Text(lastResponse, color = Ok, fontSize = 12.sp)
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = lastResponse,
+                color = Color(0xFF80CBC4),
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
         }
+
         if (error != null) {
-            Spacer(Modifier.height(6.dp))
-            Text(error, color = Err, fontSize = 12.sp)
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = error,
+                color = Color(0xFFEF9A9A),
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
         }
     }
 }

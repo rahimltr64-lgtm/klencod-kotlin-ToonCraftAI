@@ -19,8 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -52,38 +52,58 @@ fun TimelineBar(
         modifier = modifier
             .fillMaxWidth()
             .background(Color(0xFF1E1E1E))
-            .padding(10.dp)
+            .padding(8.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
             IconButton(onClick = onTogglePlay) {
                 Icon(
-                    if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
-                    contentDescription = null,
+                    imageVector = if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
+                    contentDescription = if (isPlaying) "Stop" else "Play",
                     tint = Color.White
                 )
             }
             IconButton(onClick = onAddFrame) {
-                Icon(Icons.Default.Add, null, tint = Color.White)
+                Icon(Icons.Default.Add, contentDescription = "Add Frame", tint = Color.White)
             }
             IconButton(onClick = onDeleteFrame) {
-                Icon(Icons.Default.Delete, null, tint = Color(0xFFFF6B6B))
+                Icon(Icons.Default.Delete, contentDescription = "Delete Frame", tint = Color(0xFFFF6B6B))
             }
-            Spacer(Modifier.width(4.dp))
+
+            Spacer(modifier = Modifier.width(4.dp))
+
             if (isExporting) {
-                CircularProgressIndicator(modifier = Modifier.size(22.dp), color = Color(0xFF80CBC4), strokeWidth = 2.dp)
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    color = Color(0xFF80CBC4),
+                    strokeWidth = 2.dp
+                )
             } else {
                 IconButton(onClick = onExport) {
-                    Icon(Icons.Default.Share, "تصدير", tint = Color(0xFF80CBC4))
+                    Icon(
+                        Icons.Default.Download,
+                        contentDescription = "تصدير GIF",
+                        tint = Color(0xFF80CBC4)
+                    )
                 }
             }
-            Spacer(Modifier.width(8.dp))
-            Text("Frame ${currentIndex + 1} / ${frames.size}", color = Color.White, fontSize = 13.sp)
+
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Frame ${currentIndex + 1} / ${frames.size}",
+                color = Color.White,
+                fontSize = 13.sp
+            )
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             frames.forEachIndexed { index, _ ->
@@ -91,19 +111,19 @@ fun TimelineBar(
                 Box(
                     modifier = Modifier
                         .size(48.dp, 36.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (selected) Color(0xFF7C5CFF) else Color(0xFF333333))
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(if (selected) Color(0xFF4FC3F7) else Color(0xFF333333))
                         .border(
                             width = if (selected) 2.dp else 0.dp,
                             color = Color.White,
-                            shape = RoundedCornerShape(8.dp)
+                            shape = RoundedCornerShape(6.dp)
                         )
                         .clickable { onSelectFrame(index) },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "${index + 1}",
-                        color = if (selected) Color.White else Color(0xFFCCCCCC),
+                        text = "${index + 1}",
+                        color = if (selected) Color.Black else Color.White,
                         fontSize = 12.sp
                     )
                 }
