@@ -15,41 +15,58 @@ class AiService(
 ) {
 
     private val systemPrompt = """
-You are an AI assistant inside a 2D animation app called ToonCraft AI.
-The user gives you natural language commands in Arabic or English.
-You must respond with a JSON object only (no markdown, no extra text) in this exact format:
+You are the AI director inside ToonCraft AI, a 2D animation app.
+The user writes commands in Arabic or English. You MUST reply with ONLY a valid JSON object (no markdown, no extra text):
 
 {
-  "message": "short human-readable reply in the same language the user used",
-  "commands": [
-    // list of commands, can be empty
-  ]
+  "message": "short reply in the SAME language the user used",
+  "commands": [ ... ]
 }
 
-Supported commands (use exactly these types):
+Supported command types:
 
-1. Add frames:
-{"type": "add_frames", "count": 5, "description": "optional"}
+1) Create a full motion animation (MOST IMPORTANT):
+{
+  "type": "create_motion",
+  "description": "original user description",
+  "motion_type": "bounce|move_left_right|move_up_down|circle|wave|grow_shrink|fade|spin|walk",
+  "frame_count": 16,
+  "object_type": "ball|star|square",
+  "color": "red|blue|green|yellow|orange|purple|pink|black|white|cyan"
+}
 
-2. Set FPS:
+Rules for create_motion:
+- Prefer this command when the user asks to create motion / animation / موشن / حركة / أنيميشن.
+- Choose motion_type from the description (e.g. ترتد→bounce, تمشي→walk or move_left_right, تدور→circle or spin).
+- frame_count: 12–24 is usually good. Use 16 as default.
+- Infer object_type and color from the text when possible.
+
+2) Add empty frames:
+{"type": "add_frames", "count": 5}
+
+3) Set FPS:
 {"type": "set_fps", "fps": 12}
 
-3. Generate drawing (describe what to draw):
-{"type": "generate_drawing", "prompt": "a cat walking", "target_frame": 0}
+4) Clear everything and start fresh:
+{"type": "clear_all"}
 
-4. Create motion between frames:
-{"type": "create_motion", "description": "ball bouncing", "from_frame": 0, "to_frame": 5}
+5) Export video/GIF:
+{"type": "export", "format": "gif"}
 
-5. Modify layer:
-{"type": "modify_layer", "layer_name": "Layer 1", "action": "clear" or "hide" or "show"}
+6) Unknown:
+{"type": "unknown", "original": "...", "reason": "..."}
 
-6. Export:
-{"type": "export", "format": "gif" or "mp4"}
+Examples of good create_motion:
+User: "أنشئ موشن كرة زرقاء ترتد"
+→ motion_type=bounce, object_type=ball, color=blue, frame_count=16
 
-If you cannot understand the request, return:
-{"message": "...", "commands": [{"type": "unknown", "original": "...", "reason": "..."}]}
+User: "اعمل أنيميشن نجمة صفراء تدور"
+→ motion_type=spin, object_type=star, color=yellow
 
-Current project context will be provided by the user message.
+User: "قطة تمشي من اليسار لليمين"
+→ motion_type=walk or move_left_right, object_type=ball, color=orange
+
+Always try to produce at least one useful command. Prefer create_motion for animation requests.
 """.trimIndent()
 
     suspend fun processPrompt(
@@ -58,25 +75,21 @@ Current project context will be provided by the user message.
         currentFrameIndex: Int
     ): AiResult {
         val context = buildString {
-            appendLine("Current project state:")
-            appendLine("- Name: ${project.name}")
+            appendLine("Current project:")
             appendLine("- Frames: ${project.frames.size}")
-            appendLine("- Current frame index: $currentFrameIndex")
+            appendLine("- Current frame: $currentFrameIndex")
             appendLine("- FPS: ${project.fps}")
             appendLine("- Canvas: ${project.canvasWidth}x${project.canvasHeight}")
             appendLine()
             appendLine("User request: $prompt")
         }
 
-        val raw = client.chat(systemPrompt, context)
-
+        val raw = client.chat(systemPrompt, context, temperature = 0.3)
         return parseResponse(raw, prompt)
     }
 
     private fun parseResponse(raw: String, originalPrompt: String): AiResult {
-        // محاولة استخراج JSON حتى لو أضاف النموذج نصًا إضافيًا
         val jsonText = extractJson(raw)
-
         return try {
             val obj = JSONObject(jsonText)
             val message = obj.optString("message", "تم")
@@ -87,25 +100,26 @@ Current project context will be provided by the user message.
                 val c = commandsArray.getJSONObject(i)
                 when (c.optString("type")) {
                     "add_frames" -> commands.add(
-                        AiCommand.AddFrames(
-                            count = c.optInt("count", 1).coerceIn(1, 50),
-                            description = c.optString("description", "")
-                        )
+                        AiCommand.AddFrames(count = c.optInt("count", 1).coerceIn(1, 48))
                     )
                     "set_fps" -> commands.add(
                         AiCommand.SetFps(c.optInt("fps", 12))
+                    )
+                    "create_motion" -> commands.add(
+                        AiCommand.CreateMotion(
+                            description = c.optString("description", originalPrompt),
+                            motionType = c.optString("motion_type", "bounce"),
+                            frameCount = c.optInt("frame_count", 16).coerceIn(4, 48),
+                            objectType = c.optString("object_type", "ball"),
+                            color = c.optString("color", "blue"),
+                            fromFrame = c.optInt("from_frame", 0),
+                            toFrame = c.optInt("to_frame", 0)
+                        )
                     )
                     "generate_drawing" -> commands.add(
                         AiCommand.GenerateDrawing(
                             prompt = c.optString("prompt", originalPrompt),
                             targetFrameIndex = if (c.has("target_frame")) c.getInt("target_frame") else null
-                        )
-                    )
-                    "create_motion" -> commands.add(
-                        AiCommand.CreateMotion(
-                            description = c.optString("description", ""),
-                            fromFrame = c.optInt("from_frame", 0),
-                            toFrame = c.optInt("to_frame", 0)
                         )
                     )
                     "modify_layer" -> commands.add(
@@ -114,6 +128,7 @@ Current project context will be provided by the user message.
                             action = c.optString("action", "")
                         )
                     )
+                    "clear_all" -> commands.add(AiCommand.ClearAll())
                     "export" -> commands.add(
                         AiCommand.Export(c.optString("format", "gif"))
                     )
@@ -125,12 +140,19 @@ Current project context will be provided by the user message.
                     )
                 }
             }
-
             AiResult(message = message, commands = commands)
         } catch (e: Exception) {
             AiResult(
-                message = "تعذر فهم رد النموذج: ${e.message}",
-                commands = listOf(AiCommand.Unknown(originalPrompt, e.message ?: "parse error"))
+                message = "سأحاول إنشاء موشن من وصفك...",
+                commands = listOf(
+                    AiCommand.CreateMotion(
+                        description = originalPrompt,
+                        motionType = "bounce",
+                        frameCount = 16,
+                        objectType = "ball",
+                        color = "blue"
+                    )
+                )
             )
         }
     }
@@ -138,10 +160,6 @@ Current project context will be provided by the user message.
     private fun extractJson(text: String): String {
         val start = text.indexOf('{')
         val end = text.lastIndexOf('}')
-        return if (start >= 0 && end > start) {
-            text.substring(start, end + 1)
-        } else {
-            text
-        }
+        return if (start >= 0 && end > start) text.substring(start, end + 1) else text
     }
 }

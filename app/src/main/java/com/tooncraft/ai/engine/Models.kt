@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import java.util.UUID
 
 /** نقطة رسم واحدة */
@@ -44,7 +43,7 @@ data class Frame(
     val layers: SnapshotStateList<Layer> = mutableStateListOf(
         Layer(name = "Layer 1")
     ),
-    var durationMs: Int = 100 // مدة الفريم بالميلي ثانية
+    var durationMs: Int = 100
 )
 
 /** مشروع كامل */
@@ -55,7 +54,7 @@ data class Project(
         Frame(index = 0)
     ),
     var fps: Int = 12,
-    var canvasWidth: Int = 1280,
+    var canvasWidth: Int = 720,
     var canvasHeight: Int = 720
 )
 
@@ -67,6 +66,36 @@ data class BrushSettings(
     val tool: ToolType = ToolType.BRUSH
 )
 
+/** مزودو الذكاء الاصطناعي */
+enum class AiProvider(
+    val displayName: String,
+    val baseUrl: String,
+    val defaultModel: String,
+    val isCustom: Boolean = false
+) {
+    OPENAI("OpenAI", "https://api.openai.com/v1", "gpt-4o-mini"),
+    GROK("Grok (xAI)", "https://api.x.ai/v1", "grok-beta"),
+    GROQ("Groq", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    TOGETHER("Together AI", "https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo"),
+    DEEPSEEK("DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat"),
+    OPENROUTER("OpenRouter", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
+    CUSTOM("متوافق مع OpenAI (مخصص)", "https://api.openai.com/v1", "gpt-4o-mini", isCustom = true)
+}
+
+/** أنواع الموشن المدعومة */
+enum class MotionType {
+    BOUNCE,          // كرة ترتد
+    MOVE_LEFT_RIGHT, // حركة يمين يسار
+    MOVE_UP_DOWN,    // حركة أعلى أسفل
+    CIRCLE,          // حركة دائرية
+    WAVE,            // موجة
+    GROW_SHRINK,     // تكبير وتصغير
+    FADE,            // ظهور واختفاء
+    SPIN,            // دوران
+    WALK,            // مشي بسيط
+    CUSTOM           // مخصص من الوصف
+}
+
 /** أمر ناتج من الذكاء الاصطناعي */
 @Immutable
 sealed class AiCommand {
@@ -77,13 +106,17 @@ sealed class AiCommand {
 
     data class AddFrames(
         val count: Int,
-        val description: String
+        val description: String = ""
     ) : AiCommand()
 
     data class CreateMotion(
         val description: String,
-        val fromFrame: Int,
-        val toFrame: Int
+        val motionType: String = "bounce",
+        val frameCount: Int = 12,
+        val objectType: String = "ball",
+        val color: String = "blue",
+        val fromFrame: Int = 0,
+        val toFrame: Int = 0
     ) : AiCommand()
 
     data class ModifyLayer(
@@ -92,6 +125,8 @@ sealed class AiCommand {
     ) : AiCommand()
 
     data class SetFps(val fps: Int) : AiCommand()
+
+    data class ClearAll : AiCommand()
 
     data class Export(val format: String) : AiCommand()
 

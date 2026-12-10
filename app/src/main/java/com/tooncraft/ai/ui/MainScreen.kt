@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,19 +37,17 @@ fun MainScreen(
             .fillMaxSize()
             .background(Color(0xFF121212))
     ) {
-        // AI Prompt Bar
         AiPromptBar(
             prompt = viewModel.aiPrompt,
             onPromptChange = { viewModel.aiPrompt = it },
-            isLoading = viewModel.aiIsLoading,
-            lastResponse = viewModel.aiLastResponse,
+            isLoading = viewModel.aiIsLoading || viewModel.isExporting,
+            lastResponse = viewModel.aiLastResponse ?: viewModel.exportMessage,
             error = viewModel.aiError,
             onSend = { viewModel.sendAiPrompt() },
             onClear = { viewModel.clearAiPrompt() },
             onOpenSettings = { showSettings = true }
         )
 
-        // Main area: tools + canvas
         Row(modifier = Modifier.weight(1f)) {
             ToolBar(
                 brushSettings = viewModel.brushSettings,
@@ -73,23 +70,26 @@ fun MainScreen(
             }
         }
 
-        // Timeline
         TimelineBar(
             frames = viewModel.project.frames,
             currentIndex = viewModel.currentFrameIndex,
             isPlaying = viewModel.isPlaying,
+            isExporting = viewModel.isExporting,
             onSelectFrame = { viewModel.selectFrame(it) },
             onAddFrame = { viewModel.addFrame() },
             onDeleteFrame = { viewModel.deleteCurrentFrame() },
-            onTogglePlay = { viewModel.togglePlay() }
+            onTogglePlay = { viewModel.togglePlay() },
+            onExport = { viewModel.exportGif() }
         )
     }
 
     if (showSettings) {
         SettingsSheet(
+            selectedProvider = viewModel.selectedProvider,
             apiBaseUrl = viewModel.apiBaseUrl,
             apiKey = viewModel.apiKey,
             modelName = viewModel.modelName,
+            onProviderSelected = { viewModel.selectProvider(it) },
             onApiBaseUrlChange = { viewModel.apiBaseUrl = it },
             onApiKeyChange = { viewModel.apiKey = it },
             onModelNameChange = { viewModel.modelName = it },

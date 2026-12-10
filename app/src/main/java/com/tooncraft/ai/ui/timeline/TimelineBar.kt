@@ -19,11 +19,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,10 +40,12 @@ fun TimelineBar(
     frames: List<Frame>,
     currentIndex: Int,
     isPlaying: Boolean,
+    isExporting: Boolean = false,
     onSelectFrame: (Int) -> Unit,
     onAddFrame: () -> Unit,
     onDeleteFrame: () -> Unit,
     onTogglePlay: () -> Unit,
+    onExport: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -51,10 +54,9 @@ fun TimelineBar(
             .background(Color(0xFF1E1E1E))
             .padding(8.dp)
     ) {
-        // Controls
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             IconButton(onClick = onTogglePlay) {
                 Icon(
@@ -69,7 +71,26 @@ fun TimelineBar(
             IconButton(onClick = onDeleteFrame) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete Frame", tint = Color(0xFFFF6B6B))
             }
-            Spacer(modifier = Modifier.width(12.dp))
+
+            Spacer(modifier = Modifier.width(4.dp))
+
+            if (isExporting) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    color = Color(0xFF80CBC4),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                IconButton(onClick = onExport) {
+                    Icon(
+                        Icons.Default.Download,
+                        contentDescription = "تصدير GIF",
+                        tint = Color(0xFF80CBC4)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Frame ${currentIndex + 1} / ${frames.size}",
                 color = Color.White,
@@ -79,7 +100,6 @@ fun TimelineBar(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        // Frames strip
         Row(
             modifier = Modifier
                 .fillMaxWidth()
