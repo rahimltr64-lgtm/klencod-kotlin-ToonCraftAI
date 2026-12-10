@@ -15,10 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -30,10 +31,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tooncraft.ai.engine.Frame
+import com.tooncraft.ai.ui.theme.Accent
+import com.tooncraft.ai.ui.theme.Cyan
+import com.tooncraft.ai.ui.theme.Danger
+import com.tooncraft.ai.ui.theme.Surface2
+import com.tooncraft.ai.ui.theme.Surface3
+import com.tooncraft.ai.ui.theme.TextPrimary
+import com.tooncraft.ai.ui.theme.TextSecondary
 
 @Composable
 fun TimelineBar(
@@ -41,6 +48,7 @@ fun TimelineBar(
     currentIndex: Int,
     isPlaying: Boolean,
     isExporting: Boolean = false,
+    fps: Int = 12,
     onSelectFrame: (Int) -> Unit,
     onAddFrame: () -> Unit,
     onDeleteFrame: () -> Unit,
@@ -51,80 +59,88 @@ fun TimelineBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(0xFF1E1E1E))
-            .padding(8.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Surface2)
+            .padding(12.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            IconButton(onClick = onTogglePlay) {
+            // Play
+            IconButton(
+                onClick = onTogglePlay,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(if (isPlaying) Danger.copy(alpha = 0.2f) else Accent.copy(alpha = 0.25f))
+            ) {
                 Icon(
-                    imageVector = if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) "Stop" else "Play",
-                    tint = Color.White
+                    if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    tint = if (isPlaying) Danger else Accent
                 )
             }
-            IconButton(onClick = onAddFrame) {
-                Icon(Icons.Default.Add, contentDescription = "Add Frame", tint = Color.White)
+
+            IconButton(onClick = onAddFrame, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Default.Add, null, tint = TextPrimary)
             }
-            IconButton(onClick = onDeleteFrame) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete Frame", tint = Color(0xFFFF6B6B))
+            IconButton(onClick = onDeleteFrame, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Default.DeleteOutline, null, tint = Danger)
             }
 
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(Modifier.width(4.dp))
 
             if (isExporting) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(22.dp),
-                    color = Color(0xFF80CBC4),
-                    strokeWidth = 2.dp
-                )
+                CircularProgressIndicator(Modifier = Modifier.size(22.dp), color = Cyan, strokeWidth = 2.dp)
             } else {
-                IconButton(onClick = onExport) {
-                    Icon(
-                        Icons.Default.Download,
-                        contentDescription = "تصدير GIF",
-                        tint = Color(0xFF80CBC4)
-                    )
+                IconButton(
+                    onClick = onExport,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Cyan.copy(alpha = 0.15f))
+                ) {
+                    Icon(Icons.Default.Download, "تصدير", tint = Cyan, modifier = Modifier.size(20.dp))
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(Modifier.weight(1f))
+
             Text(
-                text = "Frame ${currentIndex + 1} / ${frames.size}",
-                color = Color.White,
-                fontSize = 13.sp
+                text = "Frame ${currentIndex + 1}/${frames.size}  ·  $fps FPS",
+                color = TextSecondary,
+                fontSize = 12.sp
             )
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(Modifier.height(10.dp))
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             frames.forEachIndexed { index, _ ->
                 val selected = index == currentIndex
                 Box(
                     modifier = Modifier
-                        .size(48.dp, 36.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(if (selected) Color(0xFF4FC3F7) else Color(0xFF333333))
+                        .size(52.dp, 40.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (selected) Accent else Surface3)
                         .border(
-                            width = if (selected) 2.dp else 0.dp,
-                            color = Color.White,
-                            shape = RoundedCornerShape(6.dp)
+                            width = if (selected) 0.dp else 1.dp,
+                            color = Surface3,
+                            shape = RoundedCornerShape(10.dp)
                         )
                         .clickable { onSelectFrame(index) },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "${index + 1}",
-                        color = if (selected) Color.Black else Color.White,
-                        fontSize = 12.sp
+                        color = if (selected) TextPrimary else TextSecondary,
+                        fontSize = 13.sp
                     )
                 }
             }

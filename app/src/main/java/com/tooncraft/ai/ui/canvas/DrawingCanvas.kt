@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -20,6 +19,8 @@ import com.tooncraft.ai.engine.Frame
 import com.tooncraft.ai.engine.Stroke as AppStroke
 import com.tooncraft.ai.engine.StrokePoint
 import com.tooncraft.ai.engine.ToolType
+import com.tooncraft.ai.ui.theme.CanvasBg
+import com.tooncraft.ai.ui.theme.Onion
 
 @Composable
 fun DrawingCanvas(
@@ -35,7 +36,7 @@ fun DrawingCanvas(
     Canvas(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(CanvasBg)
             .pointerInput(brushSettings) {
                 detectDragGestures(
                     onDragStart = { offset ->
@@ -48,73 +49,60 @@ fun DrawingCanvas(
                     },
                     onDragEnd = {
                         if (currentPoints.size >= 2) {
-                            val stroke = AppStroke(
-                                points = currentPoints.toList(),
-                                color = if (brushSettings.tool == ToolType.ERASER) Color.White else brushSettings.color,
-                                width = brushSettings.size,
-                                tool = brushSettings.tool
+                            onStrokeFinished(
+                                AppStroke(
+                                    points = currentPoints.toList(),
+                                    color = if (brushSettings.tool == ToolType.ERASER) Color.White else brushSettings.color,
+                                    width = brushSettings.size,
+                                    tool = brushSettings.tool
+                                )
                             )
-                            onStrokeFinished(stroke)
                         }
                         currentPoints.clear()
                     }
                 )
             }
     ) {
-        // Onion skin (previous frames)
         if (onionSkinEnabled) {
             previousFrames.forEachIndexed { i, prev ->
-                val alpha = 0.15f + (i * 0.08f)
-                drawFrameStrokes(prev, Color.Blue.copy(alpha = alpha.coerceAtMost(0.4f)))
+                val alpha = (0.12f + i * 0.06f).coerceAtMost(0.35f)
+                drawFrame(prev, Onion.copy(alpha = alpha))
             }
         }
 
-        // Current frame
-        frame?.let { drawFrameStrokes(it, null) }
+        frame?.let { drawFrame(it, null) }
 
-        // Live stroke being drawn
         if (currentPoints.size >= 2) {
-            val path = Path()
-            path.moveTo(currentPoints[0].x, currentPoints[0].y)
-            for (i in 1 until currentPoints.size) {
-                path.lineTo(currentPoints[i].x, currentPoints[i].y)
+            val path = Path().apply {
+                moveTo(currentPoints[0].x, currentPoints[0].y)
+                for (i in 1 until currentPoints.size) {
+                    lineTo(currentPoints[i].x, currentPoints[i].y)
+                }
             }
             drawPath(
                 path = path,
                 color = if (brushSettings.tool == ToolType.ERASER) Color.White else brushSettings.color,
-                style = Stroke(
-                    width = brushSettings.size,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round
-                )
+                style = Stroke(width = brushSettings.size, cap = StrokeCap.Round, join = StrokeJoin.Round)
             )
         }
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrameStrokes(
-    frame: Frame,
-    forceColor: Color?
-) {
-    frame.layers
-        .filter { it.isVisible }
-        .forEach { layer ->
-            layer.strokes.forEach { stroke ->
-                if (stroke.points.size < 2) return@forEach
-                val path = Path()
-                path.moveTo(stroke.points[0].x, stroke.points[0].y)
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrame(frame: Frame, forceColor: Color?) {
+    frame.layers.filter { it.isVisible }.forEach { layer ->
+        layer.strokes.forEach { stroke ->
+            if (stroke.points.size < 2) return@forEach
+            val path = Path().apply {
+                moveTo(stroke.points[0].x, stroke.points[0].y)
                 for (i in 1 until stroke.points.size) {
-                    path.lineTo(stroke.points[i].x, stroke.points[i].y)
+                    lineTo(stroke.points[i].x, stroke.points[i].y)
                 }
-                drawPath(
-                    path = path,
-                    color = (forceColor ?: stroke.color).copy(alpha = layer.opacity),
-                    style = Stroke(
-                        width = stroke.width,
-                        cap = StrokeCap.Round,
-                        join = StrokeJoin.Round
-                    )
-                )
             }
+            drawPath(
+                path = path,
+                color = (forceColor ?: stroke.color).copy(alpha = (forceColor?.alpha ?: 1f) * layer.opacity),
+                style = Stroke(width = stroke.width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
         }
+    }
 }
