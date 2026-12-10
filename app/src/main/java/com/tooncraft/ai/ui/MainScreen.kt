@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tooncraft.ai.engine.ProjectViewModel
 import com.tooncraft.ai.ui.ai.AiPromptBar
@@ -24,6 +25,7 @@ fun MainScreen(
     viewModel: ProjectViewModel = viewModel()
 ) {
     var showSettings by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     val previousFrames = if (viewModel.onionSkinEnabled && viewModel.currentFrameIndex > 0) {
         val start = (viewModel.currentFrameIndex - viewModel.onionSkinFrames).coerceAtLeast(0)
@@ -63,9 +65,7 @@ fun MainScreen(
                     previousFrames = previousFrames,
                     onionSkinEnabled = viewModel.onionSkinEnabled,
                     brushSettings = viewModel.brushSettings,
-                    onStrokeFinished = { stroke ->
-                        viewModel.addStroke(stroke)
-                    }
+                    onStrokeFinished = { stroke -> viewModel.addStroke(stroke) }
                 )
             }
         }
@@ -79,7 +79,7 @@ fun MainScreen(
             onAddFrame = { viewModel.addFrame() },
             onDeleteFrame = { viewModel.deleteCurrentFrame() },
             onTogglePlay = { viewModel.togglePlay() },
-            onExport = { viewModel.exportGif() }
+            onExport = { viewModel.exportGif(context) }
         )
     }
 

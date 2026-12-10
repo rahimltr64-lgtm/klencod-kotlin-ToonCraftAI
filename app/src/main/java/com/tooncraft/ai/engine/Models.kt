@@ -126,7 +126,7 @@ sealed class AiCommand {
 
     data class SetFps(val fps: Int) : AiCommand()
 
-    data class ClearAll : AiCommand()
+    object ClearAll : AiCommand()
 
     data class Export(val format: String) : AiCommand()
 

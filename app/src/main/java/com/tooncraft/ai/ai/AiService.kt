@@ -128,7 +128,7 @@ Always try to produce at least one useful command. Prefer create_motion for anim
                             action = c.optString("action", "")
                         )
                     )
-                    "clear_all" -> commands.add(AiCommand.ClearAll())
+                    "clear_all" -> commands.add(AiCommand.ClearAll)
                     "export" -> commands.add(
                         AiCommand.Export(c.optString("format", "gif"))
                     )

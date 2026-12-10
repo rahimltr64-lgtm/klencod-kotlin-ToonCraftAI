@@ -1,12 +1,12 @@
 package com.tooncraft.ai.engine
 
-import android.app.Application
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tooncraft.ai.ai.AiService
 import com.tooncraft.ai.ai.OpenAiCompatibleClient
@@ -15,7 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class ProjectViewModel(application: Application) : AndroidViewModel(application) {
+class ProjectViewModel : ViewModel() {
 
     var project by mutableStateOf(Project())
         private set
@@ -37,7 +37,6 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
     var onionSkinEnabled by mutableStateOf(true)
     var onionSkinFrames by mutableIntStateOf(2)
 
-    // AI state
     var aiPrompt by mutableStateOf("")
     var aiIsLoading by mutableStateOf(false)
     var aiLastResponse by mutableStateOf<String?>(null)
@@ -45,7 +44,6 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
     var isExporting by mutableStateOf(false)
     var exportMessage by mutableStateOf<String?>(null)
 
-    // Provider settings
     var selectedProvider by mutableStateOf(AiProvider.OPENAI)
     var apiBaseUrl by mutableStateOf(AiProvider.OPENAI.baseUrl)
     var apiKey by mutableStateOf("")
@@ -72,8 +70,6 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
             modelName = provider.defaultModel
         }
     }
-
-    // ---------- Frame & Layer ----------
 
     fun selectFrame(index: Int) {
         if (index in project.frames.indices) {
@@ -111,8 +107,6 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
         currentLayerIndex = 0
     }
 
-    // ---------- Drawing ----------
-
     fun addStroke(stroke: Stroke) {
         val layer = currentLayer ?: return
         if (layer.isLocked) return
@@ -131,14 +125,8 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
         )
     }
 
-    // ---------- Playback ----------
-
     fun togglePlay() {
-        if (isPlaying) {
-            stopPlay()
-        } else {
-            startPlay()
-        }
+        if (isPlaying) stopPlay() else startPlay()
     }
 
     private fun startPlay() {
@@ -149,8 +137,7 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
             while (isPlaying) {
                 val delayMs = (1000L / project.fps.coerceIn(1, 60))
                 delay(delayMs)
-                val next = (currentFrameIndex + 1) % project.frames.size
-                currentFrameIndex = next
+                currentFrameIndex = (currentFrameIndex + 1) % project.frames.size
             }
         }
     }
@@ -160,8 +147,6 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
         playJob?.cancel()
         playJob = null
     }
-
-    // ---------- AI ----------
 
     fun sendAiPrompt() {
         val prompt = aiPrompt.trim()
@@ -199,9 +184,7 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
     private fun applyAiCommands(commands: List<AiCommand>) {
         commands.forEach { cmd ->
             when (cmd) {
-                is AiCommand.AddFrames -> {
-                    repeat(cmd.count) { addFrame() }
-                }
+                is AiCommand.AddFrames -> repeat(cmd.count) { addFrame() }
                 is AiCommand.SetFps -> {
                     project = project.copy(fps = cmd.fps.coerceIn(1, 60))
                 }
@@ -215,7 +198,6 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                         description = cmd.description
                     )
                     replaceAllFrames(frames)
-                    // تشغيل تلقائي بعد الإنشاء
                     startPlay()
                 }
                 is AiCommand.ClearAll -> {
@@ -223,24 +205,18 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                     clearAllFrames()
                 }
                 is AiCommand.Export -> {
-                    exportGif()
+                    // يتم من الواجهة مع Context
                 }
-                is AiCommand.GenerateDrawing -> {
-                    // لاحقاً: توليد صورة
-                }
+                is AiCommand.GenerateDrawing -> { }
                 is AiCommand.ModifyLayer -> {
-                    when (cmd.action.lowercase()) {
-                        "clear" -> clearCurrentLayer()
-                    }
+                    if (cmd.action.equals("clear", true)) clearCurrentLayer()
                 }
-                is AiCommand.Unknown -> {
-                    // الرسالة موجودة في aiLastResponse
-                }
+                is AiCommand.Unknown -> { }
             }
         }
     }
 
-    fun exportGif() {
+    fun exportGif(context: Context) {
         if (isExporting) return
         isExporting = true
         exportMessage = null
@@ -248,14 +224,9 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
 
         viewModelScope.launch {
             try {
-                val result = GifExporter.exportGif(
-                    context = getApplication(),
-                    project = project
-                )
+                val result = GifExporter.exportGif(context = context, project = project)
                 exportMessage = result.message
-                if (!result.success) {
-                    aiError = result.message
-                }
+                if (!result.success) aiError = result.message
             } catch (e: Exception) {
                 aiError = "فشل التصدير: ${e.message}"
             } finally {
